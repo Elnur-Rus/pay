@@ -55,7 +55,27 @@ h2{font-size:26px;margin:4px 0 12px}
 .addr{background:var(--card);border-radius:14px;padding:14px;font:15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .warn{color:#ff9f0a}
 .warnbox{background:#2c2c2e;border-left:3px solid var(--gold);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:14px;color:#d1d1d6}
-.done{text-align:center;padding-top:30px}.okc{width:72px;height:72px;border-radius:50%;background:var(--ok);color:var(--bg);font-size:40px;display:grid;place-items:center;margin:0 auto 16px}
+.done{text-align:center;padding-top:24px}
+.res{position:relative;width:96px;height:96px;margin:0 auto 18px;border:0;padding:0;background:none;display:block;cursor:pointer}
+.res .ring{position:absolute;inset:0;border-radius:50%;background:#30d158;transform:scale(0);animation:pop .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.res.err .ring{background:#ff453a}
+.res svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s}
+.res path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw .45s .35s ease-out forwards}
+.res .hs{position:absolute;inset:0;display:grid;place-items:center;font-size:50px;opacity:0;transform:scale(.3) rotate(-30deg)}
+.res::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid #30d158;opacity:0;animation:ripple 1s .5s ease-out}
+.res.err::after{border-color:#ff453a}
+.res.shake{animation:shake .5s .5s}
+.res.hand .ring{animation:spin .6s ease-in-out forwards}
+.res.hand svg{opacity:0}
+.res.hand .hs{animation:hand .6s .15s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes spin{0%{transform:scale(1) rotate(0)}50%{transform:scale(.85) rotate(180deg)}100%{transform:scale(1.06) rotate(360deg)}}
+@keyframes hand{to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes ripple{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.5)}}
+.tap{font-size:12px;color:var(--mut);margin-top:14px}
+@media(prefers-reduced-motion:reduce){.res,.res *,.res::after{animation-duration:.01s!important;animation-delay:0s!important}}
 button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -87,7 +107,7 @@ button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-of
 <div class="url">🔒 защищённая страница банка · демо</div>
 <h2>Оплата картой</h2>
 <div class="fl" id="f1">Номер</div><div class="two"><div class="fl" id="f2">Срок</div><div class="fl" id="f3">Код</div></div><div class="fl" id="f4">Электронная почта для чека</div>
-<button class="ghost" id="fill">Заполнить тестовой картой</button>
+<div class="two"><button class="ghost" id="fill">Тестовая карта ✓</button><button class="ghost" id="fill2">Карта с отказом ✕</button></div>
 <button class="cta pay" id="payc" disabled></button>
 </div>
 <div id="v-usdt">
@@ -103,7 +123,7 @@ button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-of
 <div class="note">В Telegram здесь откроется окно оплаты звёздами.</div>
 <button class="cta pay" id="pays">Оплатить</button>
 </div>
-<div id="v-done" class="done"><div class="okc">✓</div><h2 id="dt"></h2><p class="note" id="dd"></p><button class="cta" id="again">Начать заново</button></div>
+<div id="v-done" class="done"><button class="res" id="res" aria-label="Результат оплаты"></button><h2 id="dt"></h2><p class="note" id="dd"></p><button class="cta" id="again">Готово</button><p class="tap" id="tap">Нажмите на галочку</p></div>
 <button class="back" id="b3">‹ Назад</button>
 </section>
 <div class="toast" id="toast" role="status"></div>
@@ -157,13 +177,19 @@ $('payc').disabled=true;$('payc').textContent='Оплатить '+price(r,'card'
 else if(m=='usdt'){const nn=NETS.find(x=>x[0]==n)[1];$('ua').textContent=fmt(r[6])+' USDT';$('un').textContent=nn;$('addr').textContent=DA[n];
 $('uw').textContent='⚠️ Только сеть '+nn+'. Это демо-адрес: настоящий появится после того, как вы пришлёте свои.';show('usdt')}
 else{$('sa').textContent=fmt(r[5])+' ⭐';show('stars')}}
-function done(t,d){$('dt').textContent=t;$('dd').textContent=d;show('done')}
-$('fill').addEventListener('click',()=>{$('f1').textContent='4242 4242 4242 4242';$('f2').textContent='12/30';$('f3').textContent='•••';['f1','f2','f3'].forEach(id=>$(id).classList.add('on'));$('payc').disabled=false});
-$('payc').addEventListener('click',()=>done('Оплата прошла','Демо. В боте придёт ссылка в канал, следующее списание через '+cur()[2]+' дней.'));
+let decl=false,res='ok';
+function anim(ok){const r=$('res');r.className='res'+(ok?'':' err');r.innerHTML='<span class="ring"></span><svg viewBox="0 0 96 96"><path d="'+(ok?'M30 50 L43 62 L67 36':'M35 35 L61 61 M61 35 L35 61')+'"/></svg><span class="hs" aria-hidden="true">🤝</span>';void r.offsetWidth;if(!ok)r.classList.add('shake');try{TG&&TG.HapticFeedback.notificationOccurred(ok?'success':'error')}catch(e){}}
+function done(t,d){res='ok';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Готово';$('tap').hidden=false;show('done');anim(true)}
+function fail(t,d){res='err';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Попробовать снова';$('tap').hidden=true;show('done');anim(false)}
+$('res').addEventListener('click',()=>{if(res!='ok')return;$('res').classList.toggle('hand');$('tap').hidden=true;try{TG&&TG.HapticFeedback.impactOccurred('medium')}catch(e){}});
+function fillc(num,bad){decl=bad;$('f1').textContent=num;$('f2').textContent='12/30';$('f3').textContent='•••';['f1','f2','f3'].forEach(id=>$(id).classList.add('on'));$('payc').disabled=false;$('payc').textContent='Оплатить '+price(cur(),'card')}
+$('fill').addEventListener('click',()=>fillc('4242 4242 4242 4242',false));
+$('fill2').addEventListener('click',()=>fillc('4000 0000 0000 0002',true));
+$('payc').addEventListener('click',()=>{$('payc').disabled=true;$('payc').textContent='Обработка…';setTimeout(()=>decl?fail('Оплата не прошла','Банк отклонил платёж. Проверьте данные карты и попробуйте снова.'):done('Оплата прошла успешно','Спасибо за подписку!'),900)});
 $('copy').addEventListener('click',()=>{navigator.clipboard.writeText($('addr').textContent).then(()=>toast('Адрес скопирован'),()=>toast('Выделите адрес и скопируйте'))});
-$('paid').addEventListener('click',()=>done('Отправлено на проверку','Демо. Бот попросит хеш транзакции, вы подтвердите оплату, и покупатель получит ссылку.'));
-$('pays').addEventListener('click',()=>done('Оплачено звёздами','Демо. Бот сразу пришлёт ссылку в канал.'));
-$('again').addEventListener('click',()=>{step=1;steps();r1()});
+$('paid').addEventListener('click',()=>done('Заявка принята','Спасибо! Как только перевод поступит, бот пришлёт ссылку в канал.'));
+$('pays').addEventListener('click',()=>done('Оплата прошла успешно','Спасибо за подписку!'));
+$('again').addEventListener('click',()=>{if(res=='err'){demo();return}if(TG){TG.close();return}step=1;steps();r1()});
 $('b3').addEventListener('click',back);
 $('b2').addEventListener('click',back);
 $('n2').addEventListener('click',()=>{
