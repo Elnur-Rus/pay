@@ -61,25 +61,30 @@ h2{font-size:26px;margin:4px 0 12px}
 .res.err .ring{background:#ff453a}
 .res .ck{position:absolute;inset:0;width:100%;height:100%;transition:opacity .25s}
 .res .ck path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw .45s .35s ease-out forwards}
-.res .hands{position:absolute;left:50%;top:50%;width:300px;height:120px;margin:-60px 0 0 -150px;pointer-events:none;overflow:visible;opacity:0}
-.res .hl{transform:translateX(-260px)}.res .hr{transform:translateX(260px)}
-.res::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid #30d158;opacity:0;animation:ripple 1s .5s ease-out}
-.res.err::after{border-color:#ff453a}
-.res.shake{animation:shake .5s .5s}
+.res .hands{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0}
+.res .hands b{font-weight:400;font-size:60px;line-height:1;display:block}
+.res .hl,.res .hr,.res .hs{position:absolute;top:-34px;display:flex;align-items:center;height:68px}
+.res .hl{right:-6px;transform:translateX(-230px)}.res .hr{left:-6px;transform:translateX(230px)}
+.res .hs{left:0;transform:translateX(-50%) scale(.4);opacity:0}
+.res .hs b{font-size:76px}
+.res .cf{width:30px;height:32px;border-radius:9px;flex:none;box-shadow:inset 0 2px 0 #ffffff18}
+.res .cf.l{background:linear-gradient(90deg,#24262b 0 62%,#f4f5f7 62% 100%);margin-right:-9px;position:relative;z-index:-1}
+.res .cf.r{background:linear-gradient(270deg,#24262b 0 62%,#f4f5f7 62% 100%);margin-left:-9px;position:relative;z-index:-1}
 .res.hand .ring{animation:shrink .55s .05s ease-in forwards}
 .res.hand .ck{opacity:0}
 .res.hand .hands{opacity:1}
-.res.hand .hl{animation:inL 1.1s cubic-bezier(.45,.05,.35,1) forwards}
-.res.hand .hr{animation:inR 1.1s cubic-bezier(.45,.05,.35,1) forwards}
-.res.hand .sh{animation:shk .5s 1.1s ease-in-out}
+.res.hand .hl{animation:inL .85s cubic-bezier(.45,.05,.4,1) forwards,out .12s .85s forwards}
+.res.hand .hr{animation:inR .85s cubic-bezier(.45,.05,.4,1) forwards,out .12s .85s forwards}
+.res.hand .hs{animation:hsIn .45s .85s cubic-bezier(.2,1.5,.4,1) forwards,shk .5s 1.3s ease-in-out}
 .res.hand::after{animation:none}
 @keyframes pop{to{transform:scale(1)}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 @keyframes shrink{from{transform:scale(1);opacity:1}to{transform:scale(.15);opacity:0}}
 @keyframes inL{to{transform:translateX(0)}}@keyframes inR{to{transform:translateX(0)}}
-@keyframes shk{0%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}75%{transform:translateY(5px)}}
-@keyframes ripple{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes out{to{opacity:0}}
+@keyframes hsIn{to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes shk{0%,100%{transform:translateX(-50%) translateY(0)}25%{transform:translateX(-50%) translateY(-6px)}75%{transform:translateX(-50%) translateY(6px)}}
 .tap{font-size:12px;color:var(--mut);margin-top:14px}
 @media(prefers-reduced-motion:reduce){.res,.res *,.res::after{animation-duration:.01s!important;animation-delay:0s!important}}
 button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -184,7 +189,7 @@ else if(m=='usdt'){const nn=NETS.find(x=>x[0]==n)[1];$('ua').textContent=fmt(r[6
 $('uw').textContent='⚠️ Только сеть '+nn+'. Это демо-адрес: настоящий появится после того, как вы пришлёте свои.';show('usdt')}
 else{$('sa').textContent=fmt(r[5])+' ⭐';show('stars')}}
 let decl=false,res='ok';
-const HANDS='<svg class="hands" viewBox="0 0 300 120" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84D"/><stop offset="1" stop-color="#FFAE1A"/></linearGradient><linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5e68"/><stop offset="1" stop-color="#1e2025"/></linearGradient><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff"/></linearGradient><linearGradient id="fr" x1="1" x2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff"/></linearGradient><mask id="ml"><rect x="-20" y="0" width="120" height="120" fill="url(#fl)"/></mask><mask id="mr"><rect x="200" y="0" width="140" height="120" fill="url(#fr)"/></mask></defs><g class="sh"><g stroke="#E58A0A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><g class="hr"> <path d="M226 36 L276 32 L280 82 L232 86 Z" fill="url(#sl)" stroke="none" mask="url(#mr)"/> <path d="M219 37 L231 36 L236 86 L224 87 Z" fill="#fff" stroke="#cfd3da" stroke-width="2"/>  <path d="M128 76 C124 86 132 92 140 88 M140 80 C137 92 147 97 154 91 M154 82 C152 94 162 98 168 92 M168 82 C167 93 176 96 181 89" fill="url(#sk)"/> <ellipse cx="135" cy="84" rx="7" ry="9" fill="url(#sk)"/><ellipse cx="149" cy="89" rx="7" ry="9" fill="url(#sk)"/><ellipse cx="163" cy="90" rx="7" ry="9" fill="url(#sk)"/><ellipse cx="176" cy="88" rx="6.5" ry="8" fill="url(#sk)"/> <path d="M222 40 C205 32 180 30 160 38 L140 62 C150 80 185 86 210 82 L226 84 Z" fill="url(#sk)"/></g><g class="hl"> <path d="M32 42 L82 40 L86 92 L36 94 Z" fill="url(#sl)" stroke="none" mask="url(#ml)"/> <path d="M80 40 L92 40 L94 92 L82 92 Z" fill="#fff" stroke="#cfd3da" stroke-width="2"/> <path d="M90 42 C115 36 140 38 158 46 C175 52 196 60 206 66 C214 71 210 81 200 79 C192 77 184 74 178 72 C182 78 178 86 168 84 L150 78 C150 86 140 90 128 86 L92 90 Z" fill="url(#sk)"/> <path d="M184 74 L163 65 M168 84 L148 76 M200 79 L178 70" fill="none" stroke-width="2.2"/>  <path d="M150 46 C160 30 182 24 196 30 C204 34 200 44 190 42 C180 40 170 46 164 54 Z" fill="url(#sk)"/></g></g></g></svg>';
+const HANDS='<div class="hands" aria-hidden="true"><span class="hl"><i class="cf l"></i><b>🫱</b></span><span class="hr"><b>🫲</b><i class="cf r"></i></span><span class="hs"><i class="cf l"></i><b>🤝</b><i class="cf r"></i></span></div>';
 function anim(ok){const r=$('res');r.className='res'+(ok?'':' err');r.innerHTML='<span class="ring"></span><svg class="ck" viewBox="0 0 96 96"><path d="'+(ok?'M30 50 L43 62 L67 36':'M35 35 L61 61 M61 35 L35 61')+'"/></svg>'+(ok?HANDS:'');void r.offsetWidth;if(!ok)r.classList.add('shake');try{TG&&TG.HapticFeedback.notificationOccurred(ok?'success':'error')}catch(e){}}
 function done(t,d){res='ok';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Готово';$('tap').hidden=false;show('done');anim(true)}
 function fail(t,d){res='err';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Попробовать снова';$('tap').hidden=true;show('done');anim(false)}
