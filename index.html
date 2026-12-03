@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Подписка ElnurPower</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* VOICE: спокойная тёмная касса Telegram
+   IDEA: мини-приложение оплаты в три шага — Выбор, Данные, Оплата
+   PICTURE: сам процесс оформления, крупная цена
+   COLOUR and TYPE: #1c1c1e, золото #e8b04b, системный шрифт Telegram
+   LAYOUT: одна колонка, кнопка действия внизу */
+:root{--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--ink:#f2f2f7;--mut:#8e8e93;--gold:#e8b04b;--goldInk:#1a1a1a;--on:#48484a;--strong:#fff;--strongInk:#000;--soft:#c7c7cc;--ok:#30d158;--page:var(--bg)}
+[data-theme=premium]{--bg:#151b2e;--card:#232c4a;--line:#33406a;--ink:#f3efe6;--mut:#a7aec2;--on:#3a4670;--strong:#e8b04b;--strongInk:#1a1a1a;--soft:#c9cfe0;--page:linear-gradient(170deg,#151b2e,#1f2847 60%,#151b2e)}
+[data-theme=mono]{--bg:#000;--card:#141414;--line:#2a2a2a;--ink:#fff;--mut:#8a8a8a;--gold:#fff;--goldInk:#000;--on:#2e2e2e;--strong:#fff;--strongInk:#000;--soft:#bdbdbd;--ok:#fff}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--page);min-height:100vh;color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:18px 18px calc(24px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.stp{display:flex;align-items:center;padding:0 22px}.stp i{flex:1;height:1px;background:var(--line)}
+.sd{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
+.sd.ok{background:var(--strong);color:var(--strongInk)}.sd.cur{background:transparent;border:3px solid var(--strong)}
+.sl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 0 20px}.sl .on{color:var(--ink)}
+.lb{color:var(--mut);font-size:14px;margin:18px 0 8px}
+.tf{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.tf.on{border-color:var(--gold)}.tf .nm{flex:1}.tf b{display:block;font-size:17px}.tf small{color:var(--mut);font-size:13px}
+.tf .pr{font-size:20px;font-weight:800;white-space:nowrap}
+.tf b{white-space:nowrap}
+@media(max-width:360px){.tf{padding:12px;gap:8px}.tf .pr{font-size:17px}.d{font-size:13px;padding:2px 6px}.tf b{font-size:16px}}
+.d{background:var(--gold);color:var(--goldInk);font-size:16px;font-weight:900;border-radius:9px;padding:3px 8px;white-space:nowrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:16px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;font-weight:600;padding:12px 6px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:var(--on);box-shadow:0 1px 3px #0002}.seg button:disabled{color:#636366;cursor:default}
+.seg img{width:20px;height:20px}
+.vl{font-size:20px;font-weight:700}
+.inp{width:100%;background:var(--card);border:0;border-radius:14px;padding:15px 16px;color:var(--ink);font:16px inherit}
+.rp{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:18px;font-size:15px}.rp small{display:block;font-size:12px;color:var(--mut)}
+.tg{flex:none;width:50px;height:30px;border-radius:15px;background:#30d158;position:relative;border:0}.tg::after{content:'';position:absolute;top:3px;left:23px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.tg[aria-checked=false]{background:#48484a}.tg[aria-checked=false]::after{left:3px}
+.big{font-size:46px;font-weight:800;line-height:1.05}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.cta{width:100%;margin-top:24px;border-radius:16px;padding:16px;font-size:18px;font-weight:700;border:2px solid var(--ink);background:transparent}
+.cta.pay{background:var(--gold);border-color:var(--gold);color:var(--goldInk)}
+.cta:disabled{opacity:.45;cursor:default}
+.back{background:none;border:0;color:var(--mut);font-size:15px;padding:10px 0 0;width:100%}
+.legal{font-size:12px;line-height:1.45;color:var(--mut);text-align:center;margin-top:12px}
+.legal a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;background:var(--strong);color:var(--strongInk);border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+.url{background:var(--card);border-radius:20px;padding:10px 14px;font-size:14px;color:var(--soft);margin-bottom:16px}
+h2{font-size:26px;margin:4px 0 12px}
+.fl{background:var(--card);border-radius:16px;padding:18px 16px;color:var(--mut);font-size:17px;margin-top:12px;font-variant-numeric:tabular-nums}
+.fl.on{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ghost{width:100%;margin-top:12px;background:var(--card);border:0;border-radius:14px;padding:13px;font-weight:600}
+.addr{background:var(--card);border-radius:14px;padding:14px;font:15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.warn{color:#ff9f0a}
+.warnbox{background:#2c2c2e;border-left:3px solid var(--gold);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:14px;color:#d1d1d6}
+.done{text-align:center;padding-top:30px}.okc{width:72px;height:72px;border-radius:50%;background:var(--ok);color:var(--bg);font-size:40px;display:grid;place-items:center;margin:0 auto 16px}
+button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="stp"><div class="sd" id="d1"></div><i></i><div class="sd" id="d2"></div><i></i><div class="sd" id="d3"></div></div>
+<div class="sl"><span id="l1">Выбор</span><span id="l2">Данные</span><span id="l3">Оплата</span></div>
+
+<section id="s1">
+<div class="lb" style="margin-top:0">Тариф</div><div id="tfs"></div>
+<div class="lb">Способ оплаты</div><div class="seg" id="mth"></div>
+<button class="cta" id="n1">Далее</button>
+<p class="legal">Нажимая «Далее», вы принимаете условия <a href="#" data-doc="offer">публичной оферты</a> и <a href="#" data-doc="privacy">политики конфиденциальности</a>, а также соглашаетесь с тем, что доступ к цифровым материалам предоставляется сразу после оплаты.</p>
+</section>
+
+<section id="s2" hidden>
+<div class="lb" style="margin-top:0">Наименование</div><div class="vl" id="nm"></div>
+<div id="cardBox">
+<div class="lb">Ваш E-mail для чека</div><input class="inp" id="em" type="email" inputmode="email" placeholder="example@gmail.com" autocomplete="email">
+</div>
+<div id="usdtBox"><div class="lb">Сеть USDT</div><div class="seg" id="net"></div>
+<div class="note">Отправляйте только в выбранной сети, иначе перевод потеряется.</div></div>
+<div id="starBox"><div class="note">Оплата звёздами Telegram прямо в приложении.</div></div>
+<div class="lb">Стоимость</div><div class="big" id="sum"></div>
+<button class="cta pay" id="n2"></button>
+<p class="legal" id="rpt"></p>
+<button class="back" id="b2">‹ Назад к выбору</button>
+</section>
+<section id="s3" hidden>
+<div id="v-card">
+<div class="url">🔒 защищённая страница банка · демо</div>
+<h2>Оплата картой</h2>
+<div class="fl" id="f1">Номер</div><div class="two"><div class="fl" id="f2">Срок</div><div class="fl" id="f3">Код</div></div><div class="fl" id="f4">Электронная почта для чека</div>
+<button class="ghost" id="fill">Заполнить тестовой картой</button>
+<button class="cta pay" id="payc" disabled></button>
+</div>
+<div id="v-usdt">
+<div class="lb" style="margin-top:0">Отправьте ровно</div><div class="big" id="ua"></div>
+<div class="lb">Адрес <span id="un"></span> · демо</div>
+<div class="addr" id="addr"></div>
+<button class="ghost" id="copy">Скопировать адрес</button>
+<div class="note warn" id="uw"></div>
+<button class="cta pay" id="paid">Я оплатил</button>
+</div>
+<div id="v-stars">
+<div class="lb" style="margin-top:0">Счёт Telegram Stars</div><div class="big" id="sa"></div>
+<div class="note">В Telegram здесь откроется окно оплаты звёздами.</div>
+<button class="cta pay" id="pays">Оплатить</button>
+</div>
+<div id="v-done" class="done"><div class="okc">✓</div><h2 id="dt"></h2><p class="note" id="dd"></p><button class="cta" id="again">Начать заново</button></div>
+<button class="back" id="b3">‹ Назад</button>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+const $=id=>document.getElementById(id);
+const ICON={"card": "data:image/webp;base64,UklGRnIBAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSEIAAAARN6CYkSQ4OA5DMAzXfjciAm/qBEWxbSUfSUADj8CaFATQ/ilclxH9nwBYn4tqBq400tBicov/D7HFuhYKXFQzWB9WUDggCgEAAFAGAJ0BKiAAIAA+7W6vUimmJCKoCAEwHYloALsMFdK8EMp8pk+X8BklKqjNbJJo6jXKIhpDTLr5kImAAP70n3JfALZugpdUtf1Jz08WBBC8We7Mo6JiRFJDqJgqJSvm27Sw1r4ZVUWmbf3MajU0a9986vn8NU9bL45MBFzj93S/acKilEGLmh968gm3XDWSRhduhWcRo2ZMeP4yn7i/aMC8jfjoP4+rggbx17EEh3USxguWaJELdOChi4c8gwetYb8bYwpM9Z3NmVoAkrzCf4GY3i9Dp6Agrw/zf9Se0cK117+xPSwMJ1mQQ3tk7qdSZ+yWG0CxCnfmLHpq52uU1XllNZ6wKjHGoAAA", "usdt": "data:image/webp;base64,UklGRsIBAABXRUJQVlA4WAoAAAAQAAAAGwAAGwAAQUxQSIcAAAARP6AmAJA2SwIScK1rg0ZEgNFvdIbT2rad6JI8CixNsCgBm8FmRufX/5rH/aGCiP4rcNtGyTFDfgEAaX9dZQAdiq+IyBwq0o+oUKvqKreQ/cvfnUegSlp8GDUKoSFsOMmTk7851Zcz/zgPn5immDYyvdr0I6bfMv0kFvrLJgNmOwAxZ7ZqMA4AVlA4IBQBAAAwBgCdASocABwAPu1irFAppSQisBgIATAdiWwAx+WMw+AAbMXUX7tsv2otzLMy0+9IFP0i7cPv7WwAAPxdZvHmJhlBsMMZFdOmFoo1s6PQ2/+U2GPr9uIslGbxwrtI/Fe5vtbhNS6CM1x4zbx/zLTdL8q1zgH/l3VtRGeLngYb4B7HeOXQTnQCRYy8uMwpfSysqASRamt7iNiYSW+RheGbfsycrvxZjsfgHtzsdMwfCfZLyUxNuXnH0dbVVrVGu11hyo8b2n799ItuVaAFO7MEit/CN3MrJw/yaUZR9m2DLJwq1Hd4DRUimgwyntKeuBp//GDQUhS6sbybNFJpNkvKeHAlhHaf1EgqWbtTW6IdbV2AAAA=", "stars": "data:image/webp;base64,UklGRgICAABXRUJQVlA4WAoAAAAQAAAAGwAAGwAAQUxQSKMAAAARP6CgjSQ1dUqY7yEiAryG+COc2ratKvtpNqQ6VIfqUB2qQ7e7/3+ce883RPR/AmDdFqFNzNvTTMhQcyFLmi851hjyraiQpO+6iNiS9g5GvJf1FFuqi3/d2ejef915o4vw15yBjuH5YAsBJFnysKwhkx+toeVGuy8S4whEh85IbFyxuLrK4uNqiy/J4pbkWPzIFnAj1+LDEQDc2RaVpSeSgw8AAFZQOCA4AQAAMAgAnQEqHAAcAD7tbq5SqaYkIqgIATAdiWwAnTKEePe6UzXAi2wG4A3gD0AOlGK+U3TuMyQ9Ok5E2YvIOQW9ZUKdURFYH2tTobAA/u/DAK8AZ649PidYXzEtA60mF9rISiPuiOqLHPn5uRGtO/lpKoadVGs9H05/FUMHDCId1y/zl7xLy1wX6Zbx3RfgperIDg7IygnHk9Nk0P3Bc1dnUASATPceEhVdCro+s31FkuP101P9dS8Y9rCuh/i6G5nbv82BNJYwJewSFscFq2T5844gKVMRaMjYcJyjqetFJ2cFm8yZdTG8xxj0ELk5wtSLeLj2Oze5O4BtXPtmH0psPmv1auYeokO3MQ4Qkx1uEUnAAOLrdS1JcKHNAD1oKZb++1cJieqvhfD+u9gCE5sYsKFY41cSOKAA"};
+// конфиг приходит от бота в адресе: #c=<base64 JSON>
+let C;
+try{C=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){C=null}
+if(!C||!C.t)C={t:[["m1","1 месяц",30,500,3000,300,6,0],["m6","6 месяцев",180,2700,16000,1600,32,10],["y1","12 месяцев",365,4000,24000,2400,48,33]],m:{card:1,trc:1,bep:1,stars:1}};const DEMO=!TG;
+if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||C.theme||'premium';
+if(TG){try{const th=document.documentElement.dataset.theme;TG.setHeaderColor(th=='mono'?'#000000':'#151b2e');TG.setBackgroundColor(th=='mono'?'#000000':'#151b2e')}catch(e){}}
+const M=C.m,fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const METH=[["card","Карта",M.card],["usdt","USDT",M.trc||M.bep],["stars","Stars",M.stars]];
+const NETS=[["trc","TRC-20",M.trc],["bep","BEP-20",M.bep]].filter(x=>x[2]);
+let t=C.t[0][0],m=(METH.find(x=>x[2])||[null])[0],n=NETS.length?NETS[0][0]:null,step=1;
+const cur=()=>C.t.find(r=>r[0]==t);
+function price(r,mm){return mm=='stars'?fmt(r[5])+'\u00a0⭐':mm=='usdt'?fmt(r[6])+'\u00a0USDT':fmt(r[4])+'\u00a0₸'}
+function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2600)}
+function haptic(){try{TG&&TG.HapticFeedback.selectionChanged()}catch(e){}}
+function steps(){['d1','d2','d3'].forEach((id,i)=>{const e=$(id);e.className='sd'+(i+1<step?' ok':i+1==step?' cur':'');e.textContent=i+1<step?'✓':''});
+['l1','l2','l3'].forEach((id,i)=>$(id).classList.toggle('on',i+1<=step));$('s1').hidden=step!=1;$('s2').hidden=step!=2;$('s3').hidden=step!=3;
+if(TG){step>1?TG.BackButton.show():TG.BackButton.hide()}}
+function r1(){
+$('tfs').innerHTML=C.t.map(r=>`<button class="tf${r[0]==t?' on':''}" data-t="${r[0]}"><span class="nm"><b>${r[1]}</b><small>${r[2]} дней</small></span>${r[7]?`<span class="d">−${r[7]}%</span>`:''}<span class="pr">${price(r,m)}</span></button>`).join('');
+$('mth').innerHTML=METH.map(x=>`<button data-m="${x[0]}" class="${x[0]==m?'on':''}"${x[2]?'':' disabled'}>${ICON[x[0]]?`<img src="${ICON[x[0]]}" alt="">`:''}${x[1]}</button>`).join('');
+$('n1').disabled=!m}
+function r2(){const r=cur();$('nm').textContent='Приватные каналы / '+r[1];
+$('cardBox').hidden=m!='card';$('usdtBox').hidden=m!='usdt';$('starBox').hidden=m!='stars';
+$('net').innerHTML=NETS.map(x=>`<button data-n="${x[0]}" class="${x[0]==n?'on':''}">${x[1]}</button>`).join('');
+$('sum').textContent=price(r,m);
+$('rpt').hidden=m!='card';$('rpt').textContent='Подписка продлевается автоматически: через '+r[2]+' дней с карты снова спишется '+price(r,'card')+'. Отменить продление можно в любой момент командой /cancel в боте.';
+$('n2').textContent=m=='card'?'Перейти к оплате картой':m=='usdt'?'Получить адрес для перевода':'Оплатить '+fmt(r[5])+' ⭐'}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-t]'),b=e.target.closest('[data-m]'),c=e.target.closest('[data-n]'),k=e.target.closest('[data-b]');
+if(a){t=a.dataset.t;haptic();r1()}if(b&&!b.disabled){m=b.dataset.m;haptic();r1()}
+if(c){n=c.dataset.n;haptic();r2()}if(k){$('bank').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==k));haptic()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-doc]');if(!a)return;e.preventDefault();
+const u=a.dataset.doc=='offer'?C.offer:C.privacy;if(u&&TG){TG.openLink(u)}else if(u){window.open(u,'_blank')}else{toast('Текст документа появится после его составления')}});
+$('n1').addEventListener('click',()=>{if(!m)return;step=2;steps();r2();window.scrollTo(0,0)});
+function back(){if(step==3){step=2;steps();r2()}else{step=1;steps();r1()}}
+const DA={trc:'TDEMO7xQ4mR8pL2vN9kW3sF6hJ1cB5dYzE0',bep:'0xDEMO0000a1b2c3d4e5f60718293a4b5c6d7e8f9'};
+function show(v){['card','usdt','stars','done'].forEach(k=>$('v-'+k).hidden=k!=v);$('b3').hidden=v=='done'}
+function demo(){const r=cur();
+if(m=='card'){['f1','f2','f3'].forEach((id,i)=>{$(id).textContent=['Номер','Срок','Код'][i];$(id).classList.remove('on')});
+const v=$('em').value.trim();$('f4').textContent=v||'Электронная почта для чека';$('f4').classList.toggle('on',!!v);
+$('payc').disabled=true;$('payc').textContent='Оплатить '+price(r,'card');show('card')}
+else if(m=='usdt'){const nn=NETS.find(x=>x[0]==n)[1];$('ua').textContent=fmt(r[6])+' USDT';$('un').textContent=nn;$('addr').textContent=DA[n];
+$('uw').textContent='⚠️ Только сеть '+nn+'. Это демо-адрес: настоящий появится после того, как вы пришлёте свои.';show('usdt')}
+else{$('sa').textContent=fmt(r[5])+' ⭐';show('stars')}}
+function done(t,d){$('dt').textContent=t;$('dd').textContent=d;show('done')}
+$('fill').addEventListener('click',()=>{$('f1').textContent='4242 4242 4242 4242';$('f2').textContent='12/30';$('f3').textContent='•••';['f1','f2','f3'].forEach(id=>$(id).classList.add('on'));$('payc').disabled=false});
+$('payc').addEventListener('click',()=>done('Оплата прошла','Демо. В боте придёт ссылка в канал, следующее списание через '+cur()[2]+' дней.'));
+$('copy').addEventListener('click',()=>{navigator.clipboard.writeText($('addr').textContent).then(()=>toast('Адрес скопирован'),()=>toast('Выделите адрес и скопируйте'))});
+$('paid').addEventListener('click',()=>done('Отправлено на проверку','Демо. Бот попросит хеш транзакции, вы подтвердите оплату, и покупатель получит ссылку.'));
+$('pays').addEventListener('click',()=>done('Оплачено звёздами','Демо. Бот сразу пришлёт ссылку в канал.'));
+$('again').addEventListener('click',()=>{step=1;steps();r1()});
+$('b3').addEventListener('click',back);
+$('b2').addEventListener('click',back);
+$('n2').addEventListener('click',()=>{
+if(m=='card'){const v=$('em').value.trim();if(v&&!/^\S+@\S+\.\S+$/.test(v)){toast('Проверьте e-mail');return}}
+const data=[t,m=='usdt'?n:m,m=='card'?$('em').value.trim():''].join('|').slice(0,4096);
+step=3;steps();
+if(TG){const mm=m=='usdt'?n:m;if(C.bot){TG.openTelegramLink('https://t.me/'+C.bot+'?start='+t+'_'+mm);setTimeout(()=>TG.close(),300)}else{TG.sendData(data)}}else{demo()}});
+if(TG){TG.ready();TG.expand();TG.BackButton.onClick(back)}
+steps();r1();
+}
+</script></body></html>
