@@ -120,8 +120,9 @@ if(!C||!C.t)C={t:[["m1","1 месяц",30,500,3000,300,6,0],["m6","6 месяц�
 if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||C.theme||'premium';
 if(TG){try{const th=document.documentElement.dataset.theme;TG.setHeaderColor(th=='mono'?'#000000':'#151b2e');TG.setBackgroundColor(th=='mono'?'#000000':'#151b2e')}catch(e){}}
 const M=C.m,fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
-const METH=[["card","Карта",M.card],["usdt","USDT",M.trc||M.bep],["stars","Stars",M.stars]];
-const NETS=[["trc","TRC-20",M.trc],["bep","BEP-20",M.bep]].filter(x=>x[2]);
+const REAL={card:M.card,trc:M.trc,bep:M.bep,stars:M.stars,crypto:M.crypto};
+const METH=[["card","Карта",1],["usdt","USDT",1],["stars","Stars",M.stars]];
+const NETS=[["trc","TRC-20",1],["bep","BEP-20",1]];
 let t=C.t[0][0],m=(METH.find(x=>x[2])||[null])[0],n=NETS.length?NETS[0][0]:null,step=1;
 const cur=()=>C.t.find(r=>r[0]==t);
 function price(r,mm){return mm=='stars'?fmt(r[5])+'\u00a0⭐':mm=='usdt'?fmt(r[6])+'\u00a0USDT':fmt(r[4])+'\u00a0₸'}
@@ -169,7 +170,7 @@ $('n2').addEventListener('click',()=>{
 if(m=='card'){const v=$('em').value.trim();if(v&&!/^\S+@\S+\.\S+$/.test(v)){toast('Проверьте e-mail');return}}
 const data=[t,m=='usdt'?n:m,m=='card'?$('em').value.trim():''].join('|').slice(0,4096);
 step=3;steps();
-if(TG){const mm=m=='usdt'?n:m;if(C.bot){TG.openTelegramLink('https://t.me/'+C.bot+'?start='+t+'_'+mm);setTimeout(()=>TG.close(),300)}else{TG.sendData(data)}}else{demo()}});
+const mm=m=='usdt'?n:m;if(TG&&REAL[mm]){if(C.bot){TG.openTelegramLink('https://t.me/'+C.bot+'?start='+t+'_'+mm);setTimeout(()=>TG.close(),300)}else{TG.sendData(data)}}else{demo()}});
 if(TG){TG.ready();TG.expand();TG.BackButton.onClick(back)}
 steps();r1();
 }
