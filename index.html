@@ -61,30 +61,10 @@ h2{font-size:26px;margin:4px 0 12px}
 .res.err .ring{background:#ff453a}
 .res .ck{position:absolute;inset:0;width:100%;height:100%;transition:opacity .25s}
 .res .ck path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:draw .45s .35s ease-out forwards}
-.res .hands{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0}
-.res .hands b{font-weight:400;font-size:60px;line-height:1;display:block}
-.res .hl,.res .hr,.res .hs{position:absolute;top:-34px;display:flex;align-items:center;height:68px}
-.res .hl{right:-6px;transform:translateX(-230px)}.res .hr{left:-6px;transform:translateX(230px)}
-.res .hs{left:0;transform:translateX(-50%) scale(.4);opacity:0}
-.res .hs b{font-size:76px}
-.res .cf{width:30px;height:32px;border-radius:9px;flex:none;box-shadow:inset 0 2px 0 #ffffff18}
-.res .cf.l{background:linear-gradient(90deg,#24262b 0 62%,#f4f5f7 62% 100%);margin-right:-9px;position:relative;z-index:-1}
-.res .cf.r{background:linear-gradient(270deg,#24262b 0 62%,#f4f5f7 62% 100%);margin-left:-9px;position:relative;z-index:-1}
-.res.hand .ring{animation:shrink .55s .05s ease-in forwards}
-.res.hand .ck{opacity:0}
-.res.hand .hands{opacity:1}
-.res.hand .hl{animation:inL .85s cubic-bezier(.45,.05,.4,1) forwards,out .12s .85s forwards}
-.res.hand .hr{animation:inR .85s cubic-bezier(.45,.05,.4,1) forwards,out .12s .85s forwards}
-.res.hand .hs{animation:hsIn .45s .85s cubic-bezier(.2,1.5,.4,1) forwards,shk .5s 1.3s ease-in-out}
-.res.hand::after{animation:none}
 @keyframes pop{to{transform:scale(1)}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 @keyframes shrink{from{transform:scale(1);opacity:1}to{transform:scale(.15);opacity:0}}
-@keyframes inL{to{transform:translateX(0)}}@keyframes inR{to{transform:translateX(0)}}
-@keyframes out{to{opacity:0}}
-@keyframes hsIn{to{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes shk{0%,100%{transform:translateX(-50%) translateY(0)}25%{transform:translateX(-50%) translateY(-6px)}75%{transform:translateX(-50%) translateY(6px)}}
 .tap{font-size:12px;color:var(--mut);margin-top:14px}
 @media(prefers-reduced-motion:reduce){.res,.res *,.res::after{animation-duration:.01s!important;animation-delay:0s!important}}
 button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -134,7 +114,7 @@ button:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-of
 <div class="note">В Telegram здесь откроется окно оплаты звёздами.</div>
 <button class="cta pay" id="pays">Оплатить</button>
 </div>
-<div id="v-done" class="done"><button class="res" id="res" aria-label="Результат оплаты"></button><h2 id="dt"></h2><p class="note" id="dd"></p><button class="cta" id="again">Готово</button><p class="tap" id="tap">Нажмите на галочку</p></div>
+<div id="v-done" class="done"><button class="res" id="res" aria-label="Результат оплаты"></button><h2 id="dt"></h2><p class="note" id="dd"></p><button class="cta" id="again">Готово</button></div>
 <button class="back" id="b3">‹ Назад</button>
 </section>
 <div class="toast" id="toast" role="status"></div>
@@ -189,11 +169,10 @@ else if(m=='usdt'){const nn=NETS.find(x=>x[0]==n)[1];$('ua').textContent=fmt(r[6
 $('uw').textContent='⚠️ Только сеть '+nn+'. Это демо-адрес: настоящий появится после того, как вы пришлёте свои.';show('usdt')}
 else{$('sa').textContent=fmt(r[5])+' ⭐';show('stars')}}
 let decl=false,res='ok';
-const HANDS='<div class="hands" aria-hidden="true"><span class="hl"><i class="cf l"></i><b>🫱</b></span><span class="hr"><b>🫲</b><i class="cf r"></i></span><span class="hs"><i class="cf l"></i><b>🤝</b><i class="cf r"></i></span></div>';
-function anim(ok){const r=$('res');r.className='res'+(ok?'':' err');r.innerHTML='<span class="ring"></span><svg class="ck" viewBox="0 0 96 96"><path d="'+(ok?'M30 50 L43 62 L67 36':'M35 35 L61 61 M61 35 L35 61')+'"/></svg>'+(ok?HANDS:'');void r.offsetWidth;if(!ok)r.classList.add('shake');try{TG&&TG.HapticFeedback.notificationOccurred(ok?'success':'error')}catch(e){}}
-function done(t,d){res='ok';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Готово';$('tap').hidden=false;show('done');anim(true)}
-function fail(t,d){res='err';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Попробовать снова';$('tap').hidden=true;show('done');anim(false)}
-$('res').addEventListener('click',()=>{if(res!='ok')return;$('res').classList.toggle('hand');$('tap').hidden=true;try{TG&&TG.HapticFeedback.impactOccurred('medium')}catch(e){}});
+function anim(ok){const r=$('res');r.className='res'+(ok?'':' err');r.innerHTML='<span class="ring"></span><svg class="ck" viewBox="0 0 96 96"><path d="'+(ok?'M30 50 L43 62 L67 36':'M35 35 L61 61 M61 35 L35 61')+'"/></svg>';void r.offsetWidth;if(!ok)r.classList.add('shake');try{TG&&TG.HapticFeedback.notificationOccurred(ok?'success':'error')}catch(e){}}
+function done(t,d){res='ok';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Готово';show('done');anim(true)}
+function fail(t,d){res='err';$('dt').textContent=t;$('dd').textContent=d;$('again').textContent='Попробовать снова';show('done');anim(false)}
+$('res').addEventListener('click',()=>{if(res=='ok')anim(true)});
 function fillc(num,bad){decl=bad;$('f1').textContent=num;$('f2').textContent='12/30';$('f3').textContent='•••';['f1','f2','f3'].forEach(id=>$(id).classList.add('on'));$('payc').disabled=false;$('payc').textContent='Оплатить '+price(cur(),'card')}
 $('fill').addEventListener('click',()=>fillc('4242 4242 4242 4242',false));
 $('fill2').addEventListener('click',()=>fillc('4000 0000 0000 0002',true));
